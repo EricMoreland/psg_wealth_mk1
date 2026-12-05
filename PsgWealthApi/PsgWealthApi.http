@@ -1,0 +1,6 @@
+@PsgWealthApi_HostAddress = http://localhost:5075
+
+GET {{PsgWealthApi_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

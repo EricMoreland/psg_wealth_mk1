@@ -1,0 +1,64 @@
+<main>
+  <h1>PSG Wealth Client Portal</h1>
+
+  @if (errorMessage()) {
+    <p style="color: red;">{{ errorMessage() }}</p>
+  }
+
+  <section>
+    <h2>Add New Client</h2>
+
+    <form (ngSubmit)="addClient()" #clientForm="ngForm">
+      <div>
+        <label for="fullName">Full Name:</label>
+        <input
+          id="fullName"
+          name="fullName"
+          type="text"
+          required
+          [(ngModel)]="fullName"
+        />
+      </div>
+
+      <div>
+        <label for="riskProfile">Risk Profile:</label>
+        <select id="riskProfile" name="riskProfile" [(ngModel)]="riskProfile">
+          <option value="Conservative">Conservative</option>
+          <option value="Moderate">Moderate</option>
+          <option value="Aggressive">Aggressive</option>
+        </select>
+      </div>
+
+      <div>
+        <label for="isFicaVerified">
+          <input
+            id="isFicaVerified"
+            name="isFicaVerified"
+            type="checkbox"
+            [(ngModel)]="isFicaVerified"
+          />
+          FICA Verified
+        </label>
+      </div>
+
+      <button type="submit" [disabled]="clientForm.invalid">Add Client</button>
+    </form>
+  </section>
+
+  <hr />
+
+  <section>
+    <h2>Client Directory</h2>
+    <ul>
+      @for (client of clients(); track client.id) {
+        <li>
+          <strong>{{ client.fullName }}</strong> - {{ client.riskProfile }}
+          | FICA: {{ client.isFicaVerified ? 'Verified' : 'Pending' }}
+          | Total Portfolio: {{ client.totalPortfolioValue | currency:'ZAR':'symbol-narrow' }}
+        </li>
+      } @empty {
+        <li>No clients found.</li>
+      }
+    </ul>
+  </section>
+</main>
