@@ -11,7 +11,7 @@ import { Client } from './models/client.model';
   styleUrl: './app.css'
 })
 export class App implements OnInit {
-  private clientSerivice = inject(ClientService)
+  private clientService = inject(ClientService)
 
   clients = signal<Client[]>([]);
   errorMessage = signal<string>('');
@@ -25,7 +25,7 @@ export class App implements OnInit {
   }
 
   loadClients(): void {
-    this.clientSerivice.getClients().subscribe({
+    this.clientService.getClients().subscribe({
       next: (data) => {
         this.clients.set(data);
         this.errorMessage.set('');
@@ -51,7 +51,7 @@ export class App implements OnInit {
       holdings: []
     };
 
-    this.clientSerivice.createClient(newClient).subscribe({
+    this.clientService.createClient(newClient).subscribe({
       next: (createdClient: Client) => {
         this.clients.update((currentClients) => [...currentClients, createdClient]);
 
@@ -63,6 +63,66 @@ export class App implements OnInit {
       error: (err) => {
         console.error('Error creating client:', err);
         this.errorMessage.set('Failed to create client.');
+      }
+    });
+  }
+
+  editingClient = signal<Client | null>(null);
+
+  deleteClient(id: number): void {
+    this.clientService.deleteClient(id).subscribe({
+      next: () => {
+        this.clients.update((currentClients) => 
+        currentClients.filter((client) => client.id !== id)
+      );
+      this.errorMessage.set('');
+      },
+      error: (err) => {
+        console.error('Error deleting client:', err);
+        this.errorMessage.set('Failed to delete client.')
+      }
+    });
+  }
+
+  startEdit(client: Client): void {
+    this.editingClient.set({ ...client });
+    this.errorMessage.set('');
+  }
+
+  cancelEdit(): void {
+    this.editingClient.set(null);
+    this.errorMessage.set('');
+  }
+
+  saveEdit(): void {
+    const draft = this.editingClient();
+    if (!draft) {
+      return;
+   }
+
+   const trimmedName = draft.fullName.trim();
+   if (!trimmedName) {
+    this.errorMessage.set('Full Name cannot be empty.');
+      return;
+    }
+
+    const updatedClient: Client = {
+      ...draft,
+      fullName: trimmedName
+    };
+
+    this.clientService.updateClient(updatedClient.id, updatedClient).subscribe({
+      next: () => {
+        // Replace the matching client in the signal array immutably
+        this.clients.update((currentClients) =>
+          currentClients.map((c) => (c.id === updatedClient.id ? updatedClient : c))
+        );
+        this.editingClient.set(null);
+        this.errorMessage.set('');
+      },
+      error: (err) => {
+        console.error('Error updating client:', err);
+        this.errorMessage.set('Failed to update client.');
       }
     });
   }

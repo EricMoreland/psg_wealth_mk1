@@ -52,13 +52,61 @@
     <ul>
       @for (client of clients(); track client.id) {
         <li>
-          <strong>{{ client.fullName }}</strong> - {{ client.riskProfile }}
+          @if (editingClient(); as draft) {
+            @if (draft.id === client.id) {
+              <label>
+                Full Name:
+                <input
+                  type="text"
+                  [(ngModel)]="draft.fullName"
+                  aria-label="Edit full name"
+                />
+              </label>
+
+              <label>
+              Risk Profile:
+              <select
+                [(ngModel)]="draft.riskProfile"
+                aria-label="Edit risk profile"
+              >
+                <option value="Conservative">Conservative</option>
+                <option value="Moderate">Moderate</option>
+                <option value="Aggressive">Aggressive</option>
+              </select>
+            </label>
+
+             <label>
+              <input
+                type="checkbox"
+                [(ngModel)]="draft.isFicaVerified"
+              />
+              FICA Verified
+            </label>
+
+             <button type="button" (click)="saveEdit()">Save</button>
+            <button type="button" (click)="cancelEdit()">Cancel</button>
+          } @else {
+            <strong>{{ client.fullName }}</strong> — {{ client.riskProfile }}
+            | FICA: {{ client.isFicaVerified ? 'Verified' : 'Pending' }}
+            | Total Portfolio:
+            {{ client.totalPortfolioValue | currency:'ZAR':'symbol-narrow' }}
+
+            <button type="button" disabled>Edit</button>
+            <button type="button" disabled>Delete</button>
+          }
+        } @else {
+          <strong>{{ client.fullName }}</strong> — {{ client.riskProfile }}
           | FICA: {{ client.isFicaVerified ? 'Verified' : 'Pending' }}
-          | Total Portfolio: {{ client.totalPortfolioValue | currency:'ZAR':'symbol-narrow' }}
-        </li>
-      } @empty {
-        <li>No clients found.</li>
-      }
-    </ul>
-  </section>
+          | Total Portfolio:
+          {{ client.totalPortfolioValue | currency:'ZAR':'symbol-narrow' }}
+
+          <button type="button" (click)="startEdit(client)">Edit</button>
+          <button type="button" (click)="deleteClient(client.id)">Delete</button>
+        }
+      </li>
+    } @empty {
+      <li>No clients found.</li>
+    }
+  </ul>
+</section>
 </main>
