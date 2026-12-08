@@ -61,20 +61,26 @@ public class ClientsController : ControllerBase //class inherits acces to tools 
         return CreatedAtAction(nameof(GetClientById), new { id = newClient.Id }, newClient);
     }
 
-    [HttpPut("{id}")]
-    public IActionResult UpdateClient(int id, [FromBody] Client updatedClient)
+    [HttpPut("{id:int}")]
+public IActionResult UpdateClient(int id, [FromBody] Client updatedClient)
+{
+    if (id != updatedClient.Id)
     {
-        var existingClient = SeedClients.FirstOrDefault(c => c.Id == id);
-        if (existingClient == null)
-        {
-            return NotFound();
-        }
-
-        existingClient.FullName = updatedClient.FullName;
-        existingClient.RiskProfile = updatedClient.RiskProfile;
-
-        return NoContent();
+        return BadRequest(new { message = "The route ID must match the client ID in the request body." });
     }
+
+    var existingClient = SeedClients.FirstOrDefault(c => c.Id == id);
+    if (existingClient is null)
+    {
+        return NotFound(new { message = $"Client {id} not found." });
+    }
+
+    existingClient.FullName = updatedClient.FullName;
+    existingClient.RiskProfile = updatedClient.RiskProfile;
+    existingClient.IsFicaVerified = updatedClient.IsFicaVerified;
+
+    return NoContent();
+}
 
     [HttpDelete("{id}")]
     public IActionResult DeleteClient(int id)

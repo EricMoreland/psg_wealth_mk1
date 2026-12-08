@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("PsgWealthApi")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+a5bba3c613436891efa7bd39000f24612706737a")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
 [assembly: System.Reflection.AssemblyProductAttribute("PsgWealthApi")]
 [assembly: System.Reflection.AssemblyTitleAttribute("PsgWealthApi")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
